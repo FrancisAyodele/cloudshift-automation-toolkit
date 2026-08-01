@@ -31,3 +31,18 @@ jobs:
             python -m py_compile backup.py deploy.py monitor.py run_all.py
             echo "All scripts compiled successfully!"
           fi
+
+  deploy:
+    needs: build-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/automation
+            python3 run_all.py
